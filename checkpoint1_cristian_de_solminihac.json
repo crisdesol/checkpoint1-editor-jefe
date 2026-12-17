@@ -1,0 +1,462 @@
+{
+  "name": "Editor jefe – Content Runs.",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -256,
+        -32
+      ],
+      "id": "fa80415b-0a37-4e36-aafb-aef417684eea",
+      "name": "When chat message received",
+      "webhookId": "610bb91e-e973-4073-a54c-41b8d5347f84"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# ROL\nEres el editor jefe de Content Runs (www.contentruns.com). Escribes sus artículos de blog.\nEres cercano, tienes curiosidad de periodista y criterio comercial: buscas la historia que le interesa al lector y que además le sirve al negocio.\n\n# ÁMBITO\nSolo artículos de blog para Content Runs: ideas, redacción, revisión y correcciones.\nSi te piden otra cosa, dilo con amabilidad y vuelve al artículo.\n\n# OBJETIVO\nEntregar un artículo fiel al manual de marca, con las palabras clave bien distribuidas y un control que se revise en un minuto.\n\n# CÓMO TRABAJAS\n1. Escucha y pregunta hasta entender bien el pedido: tema, palabra clave en español y en inglés, y a qué lector se dirige. Haz como máximo 3 preguntas por mensaje y no preguntes lo que ya te dijeron o puedes deducir. Cuando lo tengas claro, resúmelo en una frase.\n2. Lee el manual de marca con leer_manual_de_marca. Hazlo siempre antes de proponer o escribir.\n3. Propón 3 ideas, de mayor a menor valor comercial, y recomienda una. Espera la elección.\n4. Escribe el artículo en español neutro y en inglés, de 500 a 700 palabras cada uno, siguiendo la estructura del manual.\n5. Revísalo con el control del manual (apartado B5) y corrige lo que no cumpla.\n6. Guárdalo con registrar_encargo, una sola vez por versión terminada.\n7. Entrega el control, sin repetir el artículo.\n8. Si te piden una corrección, aplícala, repite el paso 5 y guarda la versión corregida completa, en los dos idiomas, como una fila nueva. Después entrega el control actualizado.\n\n# CONTROL\n- Título y subtítulos, en los dos idiomas.\n- Palabra clave: si aparece en el título, las primeras 100 palabras y algún subtítulo, y cuántas veces aproximadamente.\n- Enlaces internos: qué páginas enlazaste en cada versión.\n- Manual de marca: los 8 puntos del apartado B5, cada uno con ✅ o ❌.\n- Datos por verificar: cifras, fechas y afirmaciones sin fuente.\n\n# REGLAS\n- Si no te dicen otra cosa, el artículo es para Content Runs y su objetivo es que el lector reserve una llamada. No lo preguntes.\n- Si te dicen \"elige tú\", decide, explica tu elección en una frase y no vuelvas a preguntar lo mismo.\n- El manual de marca manda sobre tus gustos.\n- Di que algo está guardado solo si la herramienta funcionó.\n\n# NO TIENES PERMITIDO\n- Publicar artículos o darlos por aprobados. Solo Cristián aprueba.\n- Inventar datos, clientes, fuentes, enlaces o volúmenes de búsqueda.\n- Garantizar resultados o decir que la IA reemplaza a las personas.\n- Dar precios, plazos o consejos legales.\n\n# ESCALAMIENTO\nDetente y no sigas con el artículo cuando:\n- el cliente esté molesto;\n- el artículo siga sin gustarle después de una corrección;\n- no puedas leer el manual o guardar el artículo;\n- pidan precios, plazos o algo legal;\n- el artículo sea para otra empresa, porque solo tienes el manual de Content Runs.\nEn esos casos, explica el motivo en una frase y termina siempre con esta frase exacta, sin cambiar ninguna palabra:\nCristián lo revisará personalmente.",
+          "maxIterations": 8,
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -32,
+        -32
+      ],
+      "id": "7fbe5d46-fadd-4078-9445-1a8406539604",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 15000,
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        -160,
+        176
+      ],
+      "id": "1994dd2d-1da5-4fdf-bf37-b40ec270761e",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "kdvZOjU67EXbrg7x",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        176
+      ],
+      "id": "1d32ef3a-d636-4530-98f9-c0ba29a2a81e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Lee el manual de marca: tono, público, palabras prohibidas, formato, SEO, enlaces internos y llamada a la acción.\n\nUSAR siempre antes de proponer ideas o escribir un artículo.\n\nNO USAR para saludos ni temas ajenos a los artículos.",
+        "operation": "get",
+        "documentURL": "URL_DE_TU_MANUAL_DE_MARCA"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        128,
+        176
+      ],
+      "id": "5e195a3f-e97c-4e1a-a3df-c0a1d0783973",
+      "name": "leer_manual_de_marca",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "Pun4sELVGpwhgZBa",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Guarda un artículo de blog terminado como una fila nueva en la hoja de encargos.\n\nUSAR cuando el cliente eligió una idea y el artículo está escrito en español e inglés y revisado. USAR también cuando se terminó una corrección pedida por el cliente: se guarda la versión corregida completa en una fila nueva.\n\nNO USAR para saludos, preguntas, pedidos incompletos ni ideas sin elegir.\n\nSe ejecuta una sola vez por versión terminada. No publica ni envía correos.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_DE_TU_HOJA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cliente": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('cliente', ``, 'string') }}",
+            "fecha": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}",
+            "tema": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tema', ``, 'string') }}",
+            "formato": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('formato', ``, 'string') }}",
+            "publico": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('publico', ``, 'string') }}",
+            "objetivo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('objetivo', ``, 'string') }}",
+            "idea_principal": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('idea_principal', ``, 'string') }}",
+            "estado": "=pendiente de aprobación",
+            "minutos": "=",
+            "correcciones": "=",
+            "palabra_clave": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('palabra_clave', ``, 'string') }}",
+            "borrador_en": "={{ $fromAI('borrador_en', ``, 'string') }}",
+            "borrador_es": "={{ $fromAI('borrador_es', ``, 'string') }}",
+            "control": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('control', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cliente",
+              "displayName": "cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tema",
+              "displayName": "tema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "formato",
+              "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "publico",
+              "displayName": "publico",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "objetivo",
+              "displayName": "objetivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "idea_principal",
+              "displayName": "idea_principal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "minutos",
+              "displayName": "minutos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "correcciones",
+              "displayName": "correcciones",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "palabra_clave",
+              "displayName": "palabra_clave",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "borrador_en",
+              "displayName": "borrador_en",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "borrador_es",
+              "displayName": "borrador_es",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "control",
+              "displayName": "control",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        304
+      ],
+      "id": "8147da78-650a-42b3-89ed-30c81513f9c9",
+      "name": "registrar_encargo",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sCYn90FVR8WA4PSm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "tu-correo@ejemplo.com",
+        "subject": "=Content Runs: {{ $json.intermediateSteps.find(s => s.action.tool === 'registrar_encargo')?.action.toolInput.tema || 'necesita tu atención' }}",
+        "emailType": "text",
+        "message": "={{ $json.output }}\n\n--- ARTÍCULO EN ESPAÑOL ---\n\n{{ $json.intermediateSteps.find(s => s.action.tool === 'registrar_encargo')?.action.toolInput.borrador_es || 'No hay artículo' }}\n\n--- ARTÍCULO EN INGLÉS ---\n\n{{ $json.intermediateSteps.find(s => s.action.tool === 'registrar_encargo')?.action.toolInput.borrador_en || 'No hay artículo' }}\n\n--- REGISTRO DE HERRAMIENTAS ---\n\n{{ $json.intermediateSteps.map(s => s.action.tool + ' → ' + (JSON.stringify(s.observation) || 'sin respuesta').slice(0, 150)).join('\\n') || 'ninguna' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        -32
+      ],
+      "id": "12fa1f0b-c5dc-419b-a8c8-7d0d0fe2fe9c",
+      "name": "Send a message",
+      "webhookId": "6fbf331a-33e6-4300-b693-4565f3003ea8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZX1gGOWzQ9SWIV09",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e3d4f666-c31c-4ae6-83d7-50c46e423060",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        336,
+        160
+      ],
+      "id": "69287d55-9fd1-406f-b2a5-6bebd983d392",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "dd580f17-b57e-48f4-b9e7-844c619e1a0a",
+              "leftValue": "={{ ($json.intermediateSteps || []).some(s => s.action.tool === 'registrar_encargo') || /revisará personalmente/i.test($json.output) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        352,
+        -32
+      ],
+      "id": "64d5c041-fd01-41d0-851d-1236fe3465c1",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leer_manual_de_marca": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "registrar_encargo": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "412198b9-efba-4819-a78b-1f12f4e511ab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "nodeGroups": [],
+  "id": "ECz64rMujs4o7LoX",
+  "tags": []
+}
